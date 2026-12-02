@@ -54,25 +54,29 @@ TSurfaceId Shown(State& state, TAny* window) {
         configuration.GetSurfaceId(id);
     return id;
 }
-// The 808's player neither starts nor plays on a window showing another background surface, but
-// opening and preparing do not need it; the game's frames stay on screen until Play.
-void TakeWindow(State& state, TAny* window) {
-    Announce(true);
+// The 808's player is neither created nor started on a window showing another background surface.
+// Only playing owns the window: some games create a player at startup and never open it.
+void ClearWindow(State& state, TAny* window) {
     if (!window || state.ours.IsNull() || Shown(state, window) != state.ours) return;
     Call<void, TInt>(state, kRemoveBackgroundSurface, window, ETrue);
 }
 void CreatePlayer(State& state, TAny* window) {
     state.game = window;
     state.ours = Shown(state, window);
-    TakeWindow(state, window);
+    ClearWindow(state, window);
+    Announce(false);
+}
+void TakeWindow(State& state) {
+    ClearWindow(state, state.game);
+    Announce(true);
 }
 }
 extern "C" TLibraryFunction VideoResolve(TInt ordinal, TInt* args) {
     auto& state = Session();
     // Arguments past r3 follow the saved ip and lr.
     if (ordinal == kNewL) CreatePlayer(state, reinterpret_cast<TAny*>(args[7]));
-    if (ordinal == kSetDisplayWindowL) TakeWindow(state, reinterpret_cast<TAny*>(args[3]));
-    if (ordinal == kPlay || ordinal == kPlayInterval) TakeWindow(state, state.game);
+    if (ordinal == kSetDisplayWindowL) ClearWindow(state, reinterpret_cast<TAny*>(args[3]));
+    if (ordinal == kPlay || ordinal == kPlayInterval) TakeWindow(state);
     if (ordinal == kOpenFileL || ordinal == kOpenDesL) Announce(false);
     if (ordinal == kClose) { Announce(false); state.game = nullptr; state.ours = TSurfaceId::CreateNullId(); }
     const auto entry = state.video.Lookup(ordinal);

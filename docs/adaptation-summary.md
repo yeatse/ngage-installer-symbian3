@@ -171,18 +171,22 @@ the posting surface is removed.
 
 NGI video's MMF import is redirected to a source-built bridge DLL, which forwards
 calls to ROM `mediaclientvideo`. Before `NewL`, the bridge notes the posting surface
-shown on the window and removes it. It writes the game's process ID to a property
-keyed by the game's SID. While that property names the process, the posting DLL
-leaves its surface off without removing the window's surface, which belongs to the
-player.
+shown on the window and removes it. Only playback claims the window: before `Play`,
+the bridge removes the posting surface again if it is still shown and writes the
+game's process ID to a property keyed by the game's SID. While that property names
+the process, the posting DLL leaves its surface off without removing the window's
+surface, which belongs to the player.
 
-Opening and preparing the file do not need the window. Asphalt 4 asks "Do you want
-sound?" over its title screen at that point and starts playback only after the
-answer. At `OpenFileL` the bridge therefore writes the negated process ID. The
-posting DLL subscribes to the property and puts its surface back immediately with
-the last frame it received, because the game may not post another frame for the
-prompt. Before `Play` or `SetDisplayWindowL`, the bridge removes the posting surface
-again if it is still shown and writes the process ID. `Close` releases the window.
+Creating, opening and preparing a player must leave the game visible. Metal Gear
+Solid Mobile creates a player at startup, sets its rotation and volume, and never
+opens it; claiming the window at `NewL` left that game black with sound. Asphalt 4
+asks "Do you want sound?" over its title screen after opening and preparing its
+intro and starts playback only after the answer. So `NewL`, `OpenFileL` and `Close`
+write the negated process ID. The posting DLL subscribes to the property and puts
+its surface back immediately with the last frame it received, because the game may
+not post another frame before playback. `SetDisplayWindowL` only removes the
+posting surface; the next posted frame shows it again unless playback has claimed
+the window.
 
 ## Audio and system volume
 
