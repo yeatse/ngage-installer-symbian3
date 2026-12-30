@@ -32,7 +32,9 @@ the phone.
 - A five-way pad is on the left; R, A, B and L are on the right.
 - The pad has eight directions: touch between two arrows for a diagonal, and slide
   your thumb to change direction without lifting it.
-- The button at the upper left hides or shows the controls.
+- L and R are the left and right soft keys.
+- The button at the upper left hides or shows the controls. Mapped keyboard
+  keys, including those for L and R, keep working while they are hidden.
 - The button at the lower left switches the right side between A/B and a number keypad
   with a C key, for games that use number keys or need text entered.
 - The phone's volume keys change the game volume.
@@ -55,13 +57,17 @@ W = 1
 E = 2
 R = 3
 K = 7
-Left = Right
+O = L
+P = R
+D = Left
+F = Right
 ```
 
 - **Key** is a keyboard key: `A` to `Z`, `0` to `9`, `Space`, `Enter`, `Backspace`,
   `Up`, `Down`, `Left`, `Right`, `Comma`, `Period`, or a scan code such as `0x79`.
 - **Button** is a game button: `Up`, `Down`, `Left`, `Right`, `OK`, `A`, `B`, `L`, `R`,
-  `0` to `9`, `*`, `#`, or `C` (the keypad's clear key).
+  `0` to `9`, `*`, `#`, or `C` (the keypad's clear key). `L` and `R` are the left and
+  right soft keys, not the `Left` and `Right` directions.
 - Names are not case-sensitive. If a key is listed twice, the first line counts;
   lines that are not understood are ignored.
 - A mapped key no longer reaches the game as itself; keys that are not listed keep
